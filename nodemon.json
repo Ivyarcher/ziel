@@ -1,0 +1,3 @@
+{
+  "ignore": ["src_v2/middle_ware/cache/**", "logs/**", "*.log"]
+}

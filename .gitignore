@@ -1,0 +1,11 @@
+node_modules
+nbuild
+npm-debug.log
+.DS_Store
+.cache
+tmp
+.env
+logs
+cache
+.cursorrules
+.cursor
