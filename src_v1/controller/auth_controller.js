@@ -54,6 +54,9 @@ const USERINCLUDEATTRIBUTE = [
     model: UserSettings,
     attributes: { exclude: EXCLUDESUSERSETTING },
   },
+  {
+    model: Wallets,
+  }
   
 ];
 async function loginObject(user, res) {

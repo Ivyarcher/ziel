@@ -1,4 +1,3 @@
-const { Users } = require("./assoication");
 const { DataTypes } = require("sequelize");
 const sequelize = require("../../config/db");
 const {
@@ -6,8 +5,7 @@ const {
   SavingTransactionType,
   TransactionStatus,
 } = require("../enums/eunms_permission");
-// ────────────────────────────────────────────────
-// Savings / Commitment Category (the "plan" user creates)
+
 const SavingsCategory = sequelize.define(
   "savings_categories",
   {
@@ -23,6 +21,11 @@ const SavingsCategory = sequelize.define(
     },
 
     monthlyTarget: {
+      type: DataTypes.DECIMAL(15, 2),
+      allowNull: false,
+      defaultValue: 0,
+    },
+    monthlyAmount: {
       type: DataTypes.DECIMAL(15, 2),
       allowNull: false,
       defaultValue: 0,
@@ -62,6 +65,28 @@ const SavingsCategory = sequelize.define(
       defaultValue: 0.0,
     },
 
+    /** Room under monthlyTarget not yet in locked + pending buckets (for UI). */
+    availableAmount: {
+      type: DataTypes.VIRTUAL,
+      get() {
+        const cap = Number(this.monthlyTarget);
+        const inCategory =
+          Number(this.getDataValue("lockedAmount")) +
+          Number(this.pendingReleaseAmount || 0);
+        const left = cap - inCategory;
+        return left > 0 ? Math.round(left * 100) / 100 : 0;
+      },
+    },
+
+    totalCommitted: {
+      type: DataTypes.VIRTUAL,
+      get() {
+        return (
+          Number(this.getDataValue("lockedAmount")) + (this.totalReleased || 0)
+        );
+      },
+    },
+
     freeWithdrawalQuota: {
       type: DataTypes.INTEGER,
       allowNull: false,
@@ -78,6 +103,20 @@ const SavingsCategory = sequelize.define(
     isActive: {
       type: DataTypes.BOOLEAN,
       defaultValue: true,
+    },
+    progressPercentage: {
+      type: DataTypes.VIRTUAL,
+      get() {
+        const locked = Number(this.getDataValue("lockedAmount"));
+        const pending = Number(this.pendingReleaseAmount || 0);
+        const total = locked + pending;
+        return total > 0 ? (pending / total) * 100 : 0;
+      },
+    },
+    pendingReleaseAmount: {
+      type: DataTypes.DECIMAL(15, 2),
+      allowNull: false,
+      defaultValue: 0.0,
     },
   },
   {
@@ -96,6 +135,11 @@ const SavingsAllocation = sequelize.define(
       type: DataTypes.UUID,
       defaultValue: DataTypes.UUIDV4,
       primaryKey: true,
+    },
+
+    savingsCategoryId: {
+      type: DataTypes.UUID,
+      allowNull: false,
     },
 
     amount: {
@@ -128,6 +172,11 @@ const SavingsTransaction = sequelize.define(
       type: DataTypes.UUID,
       defaultValue: DataTypes.UUIDV4,
       primaryKey: true,
+    },
+
+    savingsCategoryId: {
+      type: DataTypes.UUID,
+      allowNull: true,
     },
 
     amount: {
@@ -173,6 +222,6 @@ const SavingsTransaction = sequelize.define(
 
 module.exports = {
   SavingsCategory,
-    SavingsAllocation,
+  SavingsAllocation,
   SavingsTransaction,
 };

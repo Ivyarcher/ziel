@@ -89,7 +89,7 @@ mainApp.use("/api/v1", appV1);
 
 mainApp.get("/", (req, res) => {
   res.status(200).json({
-    message: "Welcome to the SPIN AFRICA API",
+    message: "Welcome to the Ziel API",
     versions: {
       v1: "/api/v1",
     },

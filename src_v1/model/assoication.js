@@ -10,7 +10,7 @@ const {
   SavingsCategory,
   SavingsTransaction,
   SavingsAllocation,
-} = require("./savings");
+} = require("./savings_db");
 Users.hasMany(TransactionHistory, {
   foreignKey: "userId",
 });
@@ -71,6 +71,13 @@ SavingsAllocation.belongsTo(SavingsCategory, {
   foreignKey: "savingsCategoryId",
 });
 
+SavingsCategory.hasMany(SavingsTransaction, {
+  foreignKey: "savingsCategoryId",
+});
+SavingsTransaction.belongsTo(SavingsCategory, {
+  foreignKey: "savingsCategoryId",
+});
+
 module.exports = {
   Users,
   UserEmailOtp,
@@ -79,4 +86,7 @@ module.exports = {
   TransactionHistory,
   BonusCredits,
   Wallets,
+  SavingsCategory,
+  SavingsTransaction,
+  SavingsAllocation,
 };
